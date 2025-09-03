@@ -75,18 +75,34 @@ const Dashboard = () => {
 // ------------------- handleUpdate function for update data and store in backend --------------- //
     async function handleUpdate(e){
         e.preventDefault();
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            alert("Authentication token not found. Please log in again.");
+            return; // Stop the function if no token is found
+        }
+
         try {
-            let res = await axios.put(`https://task-manager-bc.onrender.com/update_project/${editingId}`,updateFormData);
+            let res = await axios.put(`https://task-manager-bc.onrender.com/update_project/${editingId}`,updateFormData,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
             
 
             const updatedList = state.data.map(task => task._id === editingId ? res.data.data : task);
             dispatch({ type: "FETCH_SUCCESS", payload: updatedList });
 
             console.log("Project updated successfully", res);
+            alert("Project updated successfully", res)
             setShowForm(false);
             setEditingId(null);
         } catch (error) {
             console.log("Error in updating project", error.message);
+            alert(`Error updating task: ${error.response?.data?.message || "Something went wrong."}`);
         }
     }
 
@@ -96,13 +112,28 @@ const Dashboard = () => {
 
 // ========================================= handleDelete Function for delete the task =================================================//
     async function handleDelete(id){
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            alert("Authentication token not found. Please log in again.");
+            return; // Stop the function if no token is found
+        }
+        
         try {
-            await axios.delete(`https://task-manager-bc.onrender.com/delete_project/${id}`)
+            await axios.delete(`https://task-manager-bc.onrender.com/delete_project/${id}`,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            )
             dispatch({ type: "FETCH_DELETE", payload: state.data.filter(task => task._id !== id) })
             console.log("successfully deleted")
             
         } catch (error) {
             console.log("error in delete data:", error .message)
+            alert(`Error deleting task: ${error.response?.data?.message || "Something went wrong."}`);
         }
     }
 

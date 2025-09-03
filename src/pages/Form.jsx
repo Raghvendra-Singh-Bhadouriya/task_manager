@@ -41,15 +41,35 @@ const Form = () => {
     async function handleSubmit(e){
         e.preventDefault();
 
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            alert("Authentication token not found. Please log in again.");
+            return; // Stop the function if no token is found
+        }
+
         try {
-            let res = await axios.post("https://task-manager-bc.onrender.com/add_project", state)
+            let res = await axios.post("https://task-manager-bc.onrender.com/add_project", state,
+                {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            )
             console.log("Project add succesfully:", res)
 
             //setSuccessMsg(true)
             alert("Task Added")
             dispatch({type: "RESET"})
+            Close();
         } catch (error) {
-            console.log("Error adding project: ", error.message)
+            console.error("Error adding project: ", error.message);
+            if (error.response) {
+                console.error("Server responded with:", error.response.status, error.response.data);
+                alert(`Error: ${error.response.data.message}`);
+            } else {
+                alert("Error adding project. Please try again.");
+            }
         }
     }
 
